@@ -1,3 +1,4 @@
+from dku_timeseries.timeseries_helpers import pandas_offset
 import numpy as np
 import pandas as pd
 import pytest
@@ -8,7 +9,7 @@ from dku_timeseries import WindowAggregatorParams, WindowAggregator
 @pytest.fixture
 def monthly_df():
     co2 = [4, 9, 4, 2, 5, 1]
-    time_index = pd.date_range("1-1-2015", periods=6, freq="M")
+    time_index = pd.date_range("1-1-2015", periods=6, freq=pd.offsets.MonthEnd())
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "Date": time_index})
     return df
@@ -17,7 +18,7 @@ def monthly_df():
 @pytest.fixture
 def monthly_start_df():
     co2 = [4, 9, 4, 2, 5, 1]
-    time_index = pd.date_range("1-1-2015", periods=6, freq="MS")
+    time_index = pd.date_range("1-1-2015", periods=6, freq=pd.offsets.MonthBegin())
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "Date": time_index})
     return df
@@ -35,7 +36,7 @@ def weekly_df():
 @pytest.fixture
 def annual_df():
     co2 = [4, 9, 4, 2, 5, 1]
-    time_index = pd.date_range("1-1-2015", periods=6, freq="Y")
+    time_index = pd.date_range("1-1-2015", periods=6, freq=pd.offsets.YearEnd())
     df = pd.DataFrame.from_dict(
         {"value1": co2, "Date": time_index})
     return df
@@ -44,7 +45,7 @@ def annual_df():
 @pytest.fixture
 def annual_start_df():
     co2 = [4, 9, 4, 2, 5, 1]
-    time_index = pd.date_range("1-1-2015", periods=6, freq="YS")
+    time_index = pd.date_range("1-1-2015", periods=6, freq=pd.offsets.YearBegin())
     df = pd.DataFrame.from_dict(
         {"value1": co2, "Date": time_index})
     return df
@@ -320,6 +321,6 @@ def get_df_DST(frequency, columns):
     co2 = [315.58, 316.39, 316.79, 316.2, 666, 888]
     co = [315.58, 77, 316.79, 66, 666, 888]
     categorical = ["first", "first", "second", "second", "second", "second"]
-    time_index = pd.date_range(JUST_BEFORE_SPRING_DST, periods=6, freq=frequency)
+    time_index = pd.date_range(JUST_BEFORE_SPRING_DST, periods=6, freq=pandas_offset(frequency))
     df = pd.DataFrame.from_dict({columns.data: co2, "value2": co, columns.category: categorical, columns.date: time_index})
     return df

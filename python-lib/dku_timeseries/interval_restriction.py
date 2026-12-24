@@ -163,7 +163,7 @@ class IntervalRestrictor:
             return pd.DataFrame(columns=df.columns)
 
         df_copy = df.copy()
-        df_copy.loc[:, datetime_column] = pd.to_datetime(df_copy[datetime_column])
+        df_copy[datetime_column] = pd.to_datetime(df_copy[datetime_column])
         df_copy = df_copy.set_index(datetime_column).sort_index()
 
         segment_indexes = self._detect_time_segment(df_copy, filter_column, filter_function)
@@ -175,14 +175,14 @@ class IntervalRestrictor:
                 mask_dict[segment_index] = mask
 
             df_labeled = df_copy.copy()
-            df_labeled['interval_id'] = np.nan
+            df_labeled['interval_id'] = pd.Series(np.nan, index=df_labeled.index, dtype=object)
 
             for k, v in mask_dict.items():
                 df_labeled.loc[v, 'interval_id'] = str(int(k))
 
             segment_df = df_labeled.loc[np.logical_or.reduce(list(mask_dict.values()))].sort_index()
         else:
-            segment_df = pd.DataFrame(columns=df_copy.columns)
+            segment_df = df_copy.iloc[:0].copy()
 
         return segment_df.rename_axis(datetime_column).reset_index()
 

@@ -24,7 +24,7 @@ def basic_dku_config():
 def input_df():
     co2 = [315.58, 316.39, 316.79]
     df = pd.DataFrame.from_dict(
-        {"value1": co2, "value2": co2, "date": pd.date_range("1-1-1959", periods=len(co2), freq="M")})
+        {"value1": co2, "value2": co2, "date": pd.date_range("1-1-1959", periods=len(co2), freq=pd.offsets.MonthEnd())})
     return df
 
 
@@ -33,7 +33,7 @@ def long_df():
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = [0, 0, 1, 1]
     item = [1, 2, 1, 2]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "item": item, "date": time_index})
     return df

@@ -77,7 +77,7 @@ class TestWindowing:
         params = dku_timeseries.WindowAggregatorParams(window_width=3, closed_option='left')
         window_aggregator = dku_timeseries.WindowAggregator(params)
         output_df = window_aggregator.compute(df, TIME_COL)
-        ground_truth = [np.NaN, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]
+        ground_truth = [np.nan, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]
         assert math.isnan(output_df[DATA_COL + '_min'][0])
         for x, y in zip(output_df[DATA_COL + '_min'][1:], ground_truth[1:]):
             assert output_df[DATA_COL][x] == y
@@ -122,7 +122,7 @@ class TestWindowing:
         window_aggregator = dku_timeseries.WindowAggregator(params)
         output_df = window_aggregator.compute(df, datetime_column=TIME_COL, groupby_columns=[GROUP_COL])
 
-        ground_truth = [np.NaN, 0, 0, 0, 1, 2, 3, 4, 5, 6]
+        ground_truth = [np.nan, 0, 0, 0, 1, 2, 3, 4, 5, 6]
         output_0 = output_df.groupby(GROUP_COL).get_group('group_0').data_col_min.values[:10]
         assert math.isnan(output_0[0])
         assert np.array_equal(output_0[1:], ground_truth[1:])
