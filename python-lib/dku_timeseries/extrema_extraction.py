@@ -50,11 +50,11 @@ class ExtremaExtractor:
         if extrema_column not in numerical_columns:
             raise ValueError("The chosen extrema column, {}, is not of type float or int.".format(extrema_column))
 
-        df_copy.loc[:, datetime_column] = pd.to_datetime(df[datetime_column])
+        df_copy[datetime_column] = pd.to_datetime(df[datetime_column])
         extrema_df_list = []
         identifiers_number = len(groupby_columns)
         if groupby_columns:
-            grouped = df_copy.groupby(groupby_columns)
+            grouped = df_copy.groupby(groupby_columns[0] if len(groupby_columns) == 1 else groupby_columns)
             for group_id, group in grouped:
                 logger.info("Computing for group: {}".format(group_id))
                 extrema_neighbor_df_list, extrema_value = self._find_extrema_neighbor_zone(group, datetime_column, extrema_column, df_id=group_id)

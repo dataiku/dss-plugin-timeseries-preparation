@@ -15,7 +15,7 @@ def datetime_column():
 def df(datetime_column):
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = ["first", "first", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=4, freq="M")
+    time_index = pd.date_range("1-1-1959", periods=4, freq=pd.offsets.MonthEnd())
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "Date": time_index})
     return df
@@ -25,7 +25,7 @@ def df(datetime_column):
 def long_df(datetime_column):
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = ["first", "first", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "Date": time_index})
     return df
@@ -36,8 +36,8 @@ def long_df_2(datetime_column):
     co2 = [315.58, 316.39, 316.79, 316.2, 9, 10]
     country = ["first", "first", "second", "second", "third", "third"]
     country_2 = ["first", "first", "second", "second", "third", "third"]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M")).append(
-        pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd())).append(
+        pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "item": country_2, "Date": time_index})
     return df
@@ -49,8 +49,8 @@ def long_df_3(datetime_column):
     country = ["first", "first", "second", "second", "third", "third", "fourth", "fourth"]
     country_2 = ["first", "first", "second", "second", "third", "third", "fourth", "fourth"]
     country_3 = ["first", "first", "second", "second", "third", "third", "fourth", "fourth"]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M")).append(
-        pd.date_range("1-1-1959", periods=2, freq="M")).append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd())).append(
+        pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd())).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "item": country_2, "store": country_3, "Date": time_index})
     return df
@@ -62,8 +62,8 @@ def long_df_4(datetime_column):
     country = ["first", "first", "second", "second", "third", "third", "first", "first"]
     country_2 = ["first", "first", "second", "second", "third", "third", "second", "first"]
     country_3 = ["first", "first", "second", "second", "third", "third", "third", "fourth"]
-    time_index = pd.date_range("1-1-2020", periods=2, freq="M").append(pd.date_range("1-1-2020", periods=2, freq="M")).append(
-        pd.date_range("1-1-2020", periods=2, freq="M")).append(pd.date_range("1-1-2020", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-2020", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-2020", periods=2, freq=pd.offsets.MonthEnd())).append(
+        pd.date_range("1-1-2020", periods=2, freq=pd.offsets.MonthEnd())).append(pd.date_range("1-1-2020", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "item": country_2, "store": country_3, "Date": time_index})
     return df
@@ -73,7 +73,7 @@ def long_df_4(datetime_column):
 def long_df_different_sizes(datetime_column):
     co2 = [315.58, 316.39, 316.79, 316.2, 222]
     country = ["first", "first", "second", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=3, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=3, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "Date": time_index})
     return df
@@ -83,7 +83,7 @@ def long_df_different_sizes(datetime_column):
 def long_df_numerical(datetime_column):
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = [0, 0, 1, 1]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "Date": time_index})
     return df

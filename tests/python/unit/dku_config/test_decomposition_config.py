@@ -1,6 +1,7 @@
 import os
 import sys
 
+import pandas as pd
 import pytest
 
 plugin_root = os.path.dirname(os.path.dirname(os.path.dirname((os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))))
@@ -26,6 +27,27 @@ def input_dataset_columns():
 
 @pytest.mark.skipif(sys.version_info < (3, 0), reason="requires Python3")
 class TestDecompositionConfig:
+
+    @pytest.mark.parametrize("unit, options, dates", [
+        ("M", {}, ["2024-01-31", "2024-02-29"]),
+        ("3M", {}, ["2024-01-31", "2024-04-30"]),
+        ("6M", {}, ["2024-01-31", "2024-07-31"]),
+        ("12M", {}, ["2024-01-31", "2025-01-31"]),
+        ("H", {"frequency_step_hours": "3"}, ["2024-01-01", "2024-01-01 03:00"]),
+        ("min", {"frequency_step_minutes": "30"}, ["2024-01-01", "2024-01-01 00:30"]),
+        ("W", {"frequency_end_of_week": "MON"}, ["2024-01-01", "2024-01-08"]),
+    ])
+    def test_saved_frequency_config(self, basic_config, input_dataset_columns, unit, options, dates):
+        basic_config.update(options)
+        basic_config["frequency_unit"] = unit
+        basic_config["season_length_{}".format(unit)] = 5
+        saved = basic_config.copy()
+        config = DecompositionConfig()
+        config.add_parameters(basic_config, input_dataset_columns)
+        assert config.season_length == 5
+        assert basic_config == saved
+        assert list(pd.date_range("2024-01-01", periods=2, freq=config.frequency)) == [pd.Timestamp(date) for date in dates]
+
     def test_input_parameters(self, basic_config, input_dataset_columns):
         dku_config = DecompositionConfig()
         assert dku_config.add_parameters(basic_config, input_dataset_columns) is None

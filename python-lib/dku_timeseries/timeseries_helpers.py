@@ -1,6 +1,7 @@
 # coding: utf-8
 import logging
 import math
+import re
 
 import pandas as pd
 from pandas.tseries.frequencies import to_offset
@@ -8,6 +9,39 @@ from pandas.tseries.offsets import BDay
 from pandas.tseries.offsets import Day
 
 logger = logging.getLogger(__name__)
+
+
+def pandas_offset(frequency):
+    """Resolve saved frequency aliases using the installed pandas vocabulary."""
+    if isinstance(frequency, str):
+        match = re.match(r"^([0-9.]*)(A|Y|Q|M|H|T|S|L|U|N)(-.*)?$", frequency)
+        if match:
+            count, unit, anchor = match.groups()
+            offsets = {
+                'A': pd.offsets.YearEnd,
+                'Y': pd.offsets.YearEnd,
+                'Q': pd.offsets.QuarterEnd,
+                'M': pd.offsets.MonthEnd,
+                'H': pd.offsets.Hour,
+                'T': pd.offsets.Minute,
+                'S': pd.offsets.Second,
+                'L': pd.offsets.Milli,
+                'U': pd.offsets.Micro,
+                'N': pd.offsets.Nano,
+            }
+            alias = offsets[unit]().name
+            if anchor:
+                alias = alias.split('-')[0] + anchor
+            frequency = (count or '') + alias
+    return to_offset(frequency)
+
+
+def fixed_timedelta(frequency):
+    offset = pandas_offset(frequency)
+    if isinstance(offset, Day):
+        return pd.Timedelta(days=offset.n)
+    return pd.Timedelta(offset)
+
 
 # Frequency strings as defined in https://pandas.pydata.org/pandas-docs/stable/user_guide/timeseries.html#offset-aliases
 FREQUENCY_STRINGS = {
@@ -86,11 +120,11 @@ def generate_date_range(start_time, end_time, clip_start, clip_end, shift, frequ
 
     # for business day, week, month, year we round up to closest day
     rounding_freq_string = FREQUENCY_STRINGS.get(time_unit) if time_unit in ROUND_COMPATIBLE_TIME_UNIT else "D"
-    start_index = start_time.round(rounding_freq_string)
-    end_index = end_time.round(rounding_freq_string)
+    start_index = start_time.round(pandas_offset(rounding_freq_string))
+    end_index = end_time.round(pandas_offset(rounding_freq_string))
 
     if time_unit not in ROUND_COMPATIBLE_TIME_UNIT:
-        # pd.date_range omits the end index when frequency is business day, week, month or year, 
+        # pd.date_range omits the end index when frequency is business day, week, month or year,
         # unless the end index is exactly at the end of the period.
         # so we need to offset the end index to make sure it falls between the last time step and the following one
         if time_unit == "business_days":
@@ -105,11 +139,11 @@ def generate_date_range(start_time, end_time, clip_start, clip_end, shift, frequ
             # we add one less Day to the end index to make sure we do not include the following time stamp
             # if the end index is exactly at the end of the period
             end_index = end_index + get_date_offset(time_unit, time_step) - Day(1)
-    
+
     start_index = start_index + clip_start_value + shift_value
     end_index = end_index - clip_end_value + shift_value
 
-    return pd.date_range(start=start_index, end=end_index, freq=frequency)
+    return pd.date_range(start=start_index, end=end_index, freq=pandas_offset(frequency))
 
 
 def get_smaller_unit(window_unit):
@@ -121,11 +155,11 @@ def get_smaller_unit(window_unit):
 
 
 def convert_time_freq_to_row_freq(frequency, window_description):
-    data_frequency_offset = to_offset(frequency)
+    data_frequency_offset = pandas_offset(frequency)
     time_step, time_unit = convert_to_rolling_compatible_time_unit(data_frequency_offset.n, data_frequency_offset.name)
     formatted_frequency = str(time_step) + FREQUENCY_STRINGS.get(time_unit, time_unit)
-    data_frequency = pd.to_timedelta(to_offset(formatted_frequency))
-    demanded_frequency = pd.to_timedelta(to_offset(window_description))
+    data_frequency = fixed_timedelta(formatted_frequency)
+    demanded_frequency = fixed_timedelta(window_description)
     n = demanded_frequency / data_frequency
     if n < 1:
         logger.error('The requested window width ({1}) is smaller than the timeseries frequency ({0}).'.format(data_frequency, demanded_frequency))

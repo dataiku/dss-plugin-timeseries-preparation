@@ -12,7 +12,7 @@ if sys.version_info >= (3, 0):
 
     class MockStatsmodelResults(object):
         def __init__(self, size, counter=1):
-            time_index = pd.date_range("1-1-1959", periods=size, freq="M")
+            time_index = pd.date_range("1-1-1959", periods=size, freq=pd.offsets.MonthEnd())
             self.trend = pd.Series(np.ones(size) * counter, index=time_index)
             self.seasonal = pd.Series(2 * np.ones(size) * counter, index=time_index)
             self.resid = pd.Series(3 * np.ones(size) * counter, index=time_index)
@@ -42,7 +42,7 @@ if sys.version_info >= (3, 0):
 def input_df():
     co2 = [315.58, 316.39, 316.79]
     df = pd.DataFrame.from_dict(
-        {"value1": co2, "value2": co2, "date": pd.date_range("1-1-1959", periods=len(co2), freq="M")})
+        {"value1": co2, "value2": co2, "date": pd.date_range("1-1-1959", periods=len(co2), freq=pd.offsets.MonthEnd())})
     return df
 
 
@@ -50,7 +50,7 @@ def input_df():
 def long_df():
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = [0, 0, 1, 1]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "date": time_index})
     return df
@@ -59,7 +59,7 @@ def long_df():
 def long_df_different_sizes():
     co2 = [315.58, 316.39, 316.79, 316.2, 222]
     country = [0, 0, 1, 1, 1]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=3, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=3, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "date": time_index})
     return df
@@ -69,7 +69,7 @@ def long_df_multiple_ids():
     co2 = [315.58, 316.39, 316.79, 316.2, 222]
     country = [0, 0, 1, 1, 1]
     items = [0, 0, 2, 2, 2]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=3, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=3, freq=pd.offsets.MonthEnd()))
     df = pd.DataFrame.from_dict(
         {"value1": co2, "value2": co2, "country": country, "items":items, "date": time_index})
     return df
