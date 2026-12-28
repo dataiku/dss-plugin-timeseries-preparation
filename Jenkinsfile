@@ -21,28 +21,53 @@ pipeline {
             sh 'echo "Done with unit tests"'
          }
       }
-      stage('Run Integration Tests') {
+      stage('Run Integration Matrix') {
          when { environment name: 'INTEGRATION_TEST_FILES_STATUS_CODE', value: "0"}
          steps {
-            sh 'echo "Running integration tests"'
+            sh 'echo "Running integration matrix"'
             catchError(stageResult: 'FAILURE') {
-            sh """
-               make integration-tests
-               """
+            sh '''
+               set -eu
+               python3 -m venv .venv/integration
+               .venv/integration/bin/python -m pip install --upgrade pip
+               .venv/integration/bin/python -m pip install -r tests/python/integration/requirements.txt
+               make plugin
+               set -- dist/dss-plugin-*.zip
+               test "$#" -eq 1
+               flock "$HOME/dss-plugin-timeseries-preparation-integration.lock" \
+                   .venv/integration/bin/python tests/python/integration/run_matrix.py \
+                   --config "$PLUGIN_INTEGRATION_TEST_INSTANCE" \
+                   --all-targets --plugin-archive "$1" \
+                   --report-dir tests/allure_report/integration
+               '''
             }
-            sh 'echo "Done with integration tests"'
+            sh 'echo "Done with integration matrix"'
          }
       }
    }
    post {
      always {
         script {
+           def allureResults = [[path: 'tests/allure_report']]
+           if (fileExists('tests/allure_report/integration')) {
+               def matrixResults = sh(
+                   script: 'find tests/allure_report/integration -type d -name allure | sort',
+                   returnStdout: true
+               ).trim()
+               if (matrixResults) {
+                   allureResults.addAll(matrixResults.readLines().collect { [path: it] })
+               }
+           }
+           archiveArtifacts(
+               artifacts: 'tests/allure_report/integration/**/*.log,tests/allure_report/integration/**/summary.json',
+               allowEmptyArchive: true
+           )
            allure([
                     includeProperties: false,
                     jdk: '',
                     properties: [],
                     reportBuildPolicy: 'ALWAYS',
-                    results: [[path: 'tests/allure_report']]
+                    results: allureResults
             ])
 
             def status = currentBuild.currentResult
