@@ -194,6 +194,9 @@ class Resampler:
             index_with_data = df_resample.loc[interpolation_index, filtered_column].dropna(how='all').index
 
             if self.params.interpolation_method not in ['constant', 'none']:
+                # Interpolation can produce fractions, including for nullable integer inputs.
+                if pd.api.types.is_integer_dtype(df_resample[filtered_column].dtype):
+                    df_resample[filtered_column] = df_resample[filtered_column].astype(float)
                 interpolation_function = interpolate.interp1d(index_with_data,
                                                               df_resample.loc[index_with_data, filtered_column],
                                                               kind=self.params.interpolation_method,
