@@ -39,7 +39,7 @@ dss_expected_integer_columns = [
     for column in schema
     if column["type"] in ["tinyint", "smallint", "int", "bigint"]
 ]
-columns_to_round = [c for c in df.select_dtypes(include="inexact").columns if c in dss_expected_integer_columns]
+columns_to_round = [c for c in output_df.select_dtypes(include="inexact").columns if c in dss_expected_integer_columns]
 output_df[columns_to_round] = output_df[columns_to_round].round()
 
 
