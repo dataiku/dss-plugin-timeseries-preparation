@@ -31,7 +31,7 @@ pipeline {
                python3 -m venv .venv/integration
                .venv/integration/bin/python -m pip install --upgrade pip
                .venv/integration/bin/python -m pip install -r tests/python/integration/requirements.txt
-               make plugin
+               PATH="$PWD/.venv/integration/bin:$PATH" make plugin
                set -- dist/dss-plugin-*.zip
                test "$#" -eq 1
                flock "$HOME/dss-plugin-timeseries-preparation-integration.lock" \
@@ -59,7 +59,9 @@ pipeline {
                }
            }
            archiveArtifacts(
-               artifacts: 'tests/allure_report/integration/**/*.log,tests/allure_report/integration/**/summary.json',
+               artifacts: 'tests/allure_report/integration/**/*.log,' +
+                          'tests/allure_report/integration/**/summary.json,' +
+                          'tests/allure_report/integration/**/plugin-installation.json',
                allowEmptyArchive: true
            )
            allure([

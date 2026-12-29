@@ -16,6 +16,21 @@ ROOT = Path(__file__).resolve().parents[3]
 VERSIONS = ["3.{}".format(minor) for minor in range(6, 16)]
 
 
+def deploy_plugin(client, plugin_id, archive_path, report_dir):
+    installed = {plugin["id"] for plugin in client.list_plugins()}
+    with archive_path.open("rb") as archive:
+        if plugin_id in installed:
+            future = client.get_plugin(plugin_id).start_update_from_zip(archive)
+        else:
+            future = client.start_install_plugin_from_archive(archive)
+        result = future.wait_for_result()
+    diagnostic = {key: result[key] for key in ("success", "errorMessage", "installationError", "messages")
+                  if key in result}
+    (report_dir / "plugin-installation.json").write_text(json.dumps(diagnostic, indent=2))
+    if not result.get("success"):
+        raise RuntimeError("Plugin deployment failed: {}".format(json.dumps(diagnostic)))
+
+
 def prepare_environment(client, name, interpreter, descriptor, requirements):
     existing = {env["envName"] for env in client.list_code_envs()
                 if env["envLang"].upper() == "PYTHON"}
@@ -150,10 +165,9 @@ def main():
             users = host["users"]
             api_key = users["admin"] if "admin" in users else users[users["default"]]
             client = dataikuapi.DSSClient(host["url"].rstrip("/"), api_key)
-            plugin = client.get_plugin(plugin_id)
             if args.plugin_archive:
-                with args.plugin_archive.open("rb") as archive:
-                    plugin.update_from_zip(archive)
+                deploy_plugin(client, plugin_id, args.plugin_archive, target_dir)
+            plugin = client.get_plugin(plugin_id)
             print("{}: testing Python {}".format(target, ", ".join(versions)), flush=True)
             results = run_matrix(client, plugin, host, target, versions, target_dir, args.binary_only)
             outcomes[target] = {"status": "passed" if all(result["status"] == "passed" for result in results.values()) else "failed",
