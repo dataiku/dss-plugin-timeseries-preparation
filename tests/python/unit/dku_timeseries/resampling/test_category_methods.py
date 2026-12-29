@@ -19,7 +19,7 @@ def columns():
 def df(columns):
     co2 = [315.58, 316.39, 316.79, 316.2]
     categorical = ["first", "first", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=4, freq="M")
+    time_index = pd.date_range("1-1-1959", periods=4, freq=pd.offsets.MonthEnd())
     df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, columns.category: categorical, columns.date: time_index})
     return df
@@ -41,7 +41,7 @@ def df2(columns):
 def df3(columns):
     co2 = [315.58, 316.39, 316.79, 316.2]
     categorical = ["first", "second", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=4, freq="M")
+    time_index = pd.date_range("1-1-1959", periods=4, freq=pd.offsets.MonthEnd())
     df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, columns.category: categorical, columns.date: time_index})
     return df
@@ -51,7 +51,7 @@ def df3(columns):
 def missing_row_df(columns):
     co2 = [315.58, 316.39, 316.79, 316.2]
     categorical = [np.nan, "second", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=4, freq="M")
+    time_index = pd.date_range("1-1-1959", periods=4, freq=pd.offsets.MonthEnd())
     df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, columns.category: categorical, columns.date: time_index})
     return df
@@ -62,7 +62,7 @@ def long_df(columns):
     co2 = [315.58, 316.39, 316.79, 316.2]
     country = [0, 0, 1, 1]
     categorical = ["first", "second", "third", "fourth"]
-    time_index = pd.date_range("1-1-1959", periods=2, freq="M").append(pd.date_range("1-1-1959", periods=2, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=2, freq=pd.offsets.MonthEnd()))
     long_df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, "country": country, columns.category: categorical, columns.date: time_index})
     return long_df
@@ -73,7 +73,7 @@ def long_df_mode(columns):
     co2 = [315.58, 316.39, 300, 316.79, 316.2, 390]
     country = [0, 0, 0, 1, 1, 1]
     categorical = ["first", "first", "second", "third", "fourth", "fourth"]
-    time_index = pd.date_range("1-1-1959", periods=3, freq="M").append(pd.date_range("1-1-1959", periods=3, freq="M"))
+    time_index = pd.date_range("1-1-1959", periods=3, freq=pd.offsets.MonthEnd()).append(pd.date_range("1-1-1959", periods=3, freq=pd.offsets.MonthEnd()))
     long_df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, "country": country, columns.category: categorical, columns.date: time_index})
     return long_df

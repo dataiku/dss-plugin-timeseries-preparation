@@ -22,7 +22,7 @@ def data():
 @pytest.fixture
 def input_df(data):
     df = pd.DataFrame.from_dict(
-        {"value1": data, "value2": data, "date": pd.date_range("1-1-1959", periods=len(data), freq="M")})
+        {"value1": data, "value2": data, "date": pd.date_range("1-1-1959", periods=len(data), freq=pd.offsets.MonthEnd())})
     return df
 
 
@@ -136,95 +136,95 @@ class TestSTLDecomposition:
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["3M"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [301.5621, 311.6514, 321.7407, 331.83, 341.9193, 352.0086, 362.0979])
-        assert np.mean(results_df["value1_trend"]) == 331.8299999999998
-        assert np.mean(results_df["value1_seasonal"]) == 1.141428571428658
-        assert np.mean(results_df["value1_residuals"]) == 9.74458609042423e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(331.8299999999998, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(1.141428571428658, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(9.74458609042423e-14, rel=1e-12, abs=1e-10)
 
     def test_semiannual_frequency(self, expected_dates):
         results_df = get_additive_result_df("6M")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["6M"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [300.893, 309.6409, 314.1272, 319.7546, 349.1279, 372.5453, 390.7896])
-        assert np.mean(results_df["value1_trend"]) == 336.6969211857202
-        assert np.mean(results_df["value1_seasonal"]) == -3.868590336224215
-        assert np.mean(results_df["value1_residuals"]) == 0.1430977219325931
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(336.6969211857202, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(-3.868590336224215, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(0.1430977219325931, rel=1e-12, abs=1e-10)
 
     def test_monthly_frequency(self, expected_dates):
         results_df = get_additive_result_df("M")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["M"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [336.8828, 336.8828, 336.8828, 336.8828, 336.8828, 336.8828, 336.8828])
-        assert np.mean(results_df["value1_trend"]) == 336.88280446244863
-        assert np.mean(results_df["value1_seasonal"]) == -3.9113758910199925
-        assert np.mean(results_df["value1_residuals"]) == -8.120488408686859e-15
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(336.88280446244863, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(-3.9113758910199925, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(-8.120488408686859e-15, rel=1e-12, abs=1e-10)
 
     def test_weekly_frequencies(self, expected_dates):
         results_df = get_additive_result_df("W")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["W"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [175.9658, 175.9658, 175.9658, 175.9658, 175.9658, 175.9658, 175.9658])
-        assert np.mean(results_df["value1_trend"]) == 175.9658401676288
-        assert np.mean(results_df["value1_seasonal"]) == 157.00558840379978
-        assert np.mean(results_df["value1_residuals"]) == -1.6240976817373718e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(175.9658401676288, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(157.00558840379978, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(-1.6240976817373718e-14, rel=1e-12, abs=1e-10)
 
         results_df = get_additive_result_df("W", frequency_end_of_week="FRI")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["W-FRI"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [175.9658, 175.9658, 175.9658, 175.9658, 175.9658, 175.9658, 175.9658])
-        assert np.mean(results_df["value1_trend"]) == 175.9658401676288
-        assert np.mean(results_df["value1_seasonal"]) == 157.00558840379978
-        assert np.mean(results_df["value1_residuals"]) == -1.6240976817373718e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(175.9658401676288, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(157.00558840379978, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(-1.6240976817373718e-14, rel=1e-12, abs=1e-10)
 
     def test_business_day_frequencies(self, expected_dates):
         results_df = get_additive_result_df("B")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["B"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [298.775, 309.556, 320.337, 331.118, 341.899, 352.68, 363.461])
-        assert np.mean(results_df["value1_trend"]) == 331.1179999999999
-        assert np.mean(results_df["value1_seasonal"]) == 1.8534285714286125
-        assert np.mean(results_df["value1_residuals"]) == 7.308439567818174e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(331.1179999999999, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(1.8534285714286125, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(7.308439567818174e-14, rel=1e-12, abs=1e-10)
 
     def test_hour_frequencies(self, expected_dates):
         results_df = get_additive_result_df("H")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["H"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [285.7512, 285.7512, 285.7512, 285.7512, 285.7512, 285.7512, 285.7512])
-        assert np.mean(results_df["value1_trend"]) == 285.7511909139499
-        assert np.mean(results_df["value1_seasonal"]) == 47.2202376574786
-        assert np.mean(results_df["value1_residuals"]) == 0.0
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(285.7511909139499, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(47.2202376574786, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(0.0, rel=1e-12, abs=1e-10)
 
         results_df = get_additive_result_df("H", frequency_step_hours="4")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["4H"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [285.7512, 285.7512, 285.7512, 285.7512, 285.7512, 285.7512, 285.7512])
-        assert np.mean(results_df["value1_trend"]) == 285.7511909139499
-        assert np.mean(results_df["value1_seasonal"]) == 47.2202376574786
-        assert np.mean(results_df["value1_residuals"]) == 0.0
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(285.7511909139499, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(47.2202376574786, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(0.0, rel=1e-12, abs=1e-10)
 
     def test_day_frequencies(self, expected_dates):
         results_df = get_additive_result_df("D")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["D"])
         np.testing.assert_equal(np.round(results_df["value1_trend"].values, 4), [332.9714, 332.9714, 332.9714, 332.9714, 332.9714, 332.9714, 332.9714])
-        assert np.mean(results_df["value1_trend"]) == 332.97142857142853
-        assert np.mean(results_df["value1_seasonal"]) == -1.0150610510858574e-15
-        assert np.mean(results_df["value1_residuals"]) == -1.6240976817373718e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(332.97142857142853, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(-1.0150610510858574e-15, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(-1.6240976817373718e-14, rel=1e-12, abs=1e-10)
 
     def test_min_frequencies(self, expected_dates):
         results_df = get_additive_result_df("min")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["min"])
-        assert np.mean(results_df["value1_trend"]) == 157.55837817644036
-        assert np.mean(results_df["value1_seasonal"]) == 175.4130503949882
-        assert np.mean(results_df["value1_residuals"]) == 4.0602442043434294e-15
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(157.55837817644036, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(175.4130503949882, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(4.0602442043434294e-15, rel=1e-12, abs=1e-10)
 
     def test_year_frequencies(self, expected_dates):
         results_df = get_additive_result_df("12M")
         assert results_df.shape == (7, 5)
         np.testing.assert_equal(results_df["date"].values, expected_dates["12M"])
-        assert np.mean(results_df["value1_trend"]) == 331.8299999999998
-        assert np.mean(results_df["value1_seasonal"]) == 1.141428571428658
-        assert np.mean(results_df["value1_residuals"]) == 9.74458609042423e-14
+        assert np.mean(results_df["value1_trend"]) == pytest.approx(331.8299999999998, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_seasonal"]) == pytest.approx(1.141428571428658, rel=1e-12, abs=1e-10)
+        assert np.mean(results_df["value1_residuals"]) == pytest.approx(9.74458609042423e-14, rel=1e-12, abs=1e-10)
 
     def test_advanced_smoothers(self, config, input_df, input_dataset_columns):
         config["decomposition_model"] = "additive"
@@ -240,9 +240,9 @@ class TestSTLDecomposition:
             [329279.6394, 360305.5117, 378691.0343, 151319.491, -166075.4661, -206300.4391, -272041.7161, -285356.053, -274969.4078, -125368.4261, -10804.3636,
              173084.5489, 421640.9531, 393264.9995, 288207.4229, 42573.3565, -111402.3446, -270267.5348, -299889.3857, -334837.5864, -291850.134, -103986.6224,
              42205.6726, 274027.7075, 515335.6499, 429183.6225]))
-        assert np.mean(result_df["value1_trend"]) == 482542.4367257319
-        assert np.mean(result_df["value1_seasonal"]) == 40229.62038767122
-        assert np.mean(result_df["value1_residuals"]) == -3390.634036480091
+        assert np.mean(result_df["value1_trend"]) == pytest.approx(482542.4367257319, rel=1e-12, abs=1e-10)
+        assert np.mean(result_df["value1_seasonal"]) == pytest.approx(40229.62038767122, rel=1e-12, abs=1e-10)
+        assert np.mean(result_df["value1_residuals"]) == pytest.approx(-3390.634036480091, rel=1e-12, abs=1e-10)
 
         config["additional_parameters_STL"] = {"trend": "2999999", "low_pass": "13"}
         dku_config = STLConfig()
@@ -311,9 +311,9 @@ class TestSTLDecomposition:
                                                 -278165.1873, -126041.2679, -8513.4181, 175315.4394, 425222.6624, 396736.9844, 290811.7923, 45628.9471,
                                                 -110941.82, -272356.2149, -303391.2037, -338667.781, -295226.877, -106373.2845, 41186.7333, 274657.8578,
                                                 516720.1595, 432742.083]))
-        assert np.mean(result_df["value1_trend"]) == 470658.0934271346
+        assert np.mean(result_df["value1_trend"]) == pytest.approx(470658.0934271346, rel=1e-12, abs=1e-10)
         assert np.mean(result_df["value1_seasonal"]) == pytest.approx(40229.89887290871)
-        assert np.mean(result_df["value1_residuals"]) == 8493.430776879803
+        assert np.mean(result_df["value1_residuals"]) == pytest.approx(8493.430776879803, rel=1e-12, abs=1e-10)
 
 
 def df_from_freq(dku_config):

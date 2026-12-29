@@ -103,7 +103,7 @@ class TestEdgeCases():
         params = get_interval_restriction_params(config)
         interval_restrictor = IntervalRestrictor(params)
         df_test = annual_edge_df.copy()
-        df_test.loc[:, datetime_column] = pd.to_datetime(df_test[datetime_column])
+        df_test[datetime_column] = pd.to_datetime(df_test[datetime_column])
         df_test = df_test.set_index(datetime_column).sort_index()
         df_initialized = interval_restrictor._initialize_edges(df_test)
         assert df_initialized.index[0] == pd.Timestamp("2010-12-31")

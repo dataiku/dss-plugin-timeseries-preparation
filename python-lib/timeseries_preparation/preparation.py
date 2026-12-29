@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_numeric_dtype, is_string_dtype
-from pandas.tseries.frequencies import to_offset
-from pandas.tseries.offsets import Tick, BusinessDay, Week, MonthEnd
+from dku_timeseries.timeseries_helpers import pandas_offset as to_offset
+from pandas.tseries.offsets import Tick, Day, BusinessDay, Week, MonthEnd
 
 from safe_logger import SafeLogger
 
@@ -20,7 +20,7 @@ class TimeseriesPreparator:
             max_timeseries_length=None
     ):
         self.time_column_name = dku_config.time_column
-        self.frequency = dku_config.frequency
+        self.frequency = to_offset(dku_config.frequency).freqstr
         self.target_columns_names = dku_config.target_columns
         self.timeseries_identifiers_names = dku_config.timeseries_identifiers
         self.max_timeseries_length = max_timeseries_length
@@ -110,7 +110,7 @@ class TimeseriesPreparator:
         self._check_duplicate_dates(df_truncated, error_message_suffix=error_message_suffix)
 
         frequency_offset = to_offset(self.frequency)
-        if isinstance(frequency_offset, Tick):
+        if isinstance(frequency_offset, (Tick, Day)):
             df_truncated[self.time_column_name] = df_truncated[self.time_column_name].dt.floor(self.frequency)
         elif isinstance(frequency_offset, BusinessDay):
             df_truncated[self.time_column_name] = df_truncated[self.time_column_name].dt.floor("D")
@@ -151,7 +151,7 @@ class TimeseriesPreparator:
         if len(self.timeseries_identifiers_names) == 0:
             return df.tail(self.max_timeseries_length)
         else:
-            return df.groupby(self.timeseries_identifiers_names).apply(lambda x: x.tail(self.max_timeseries_length)).reset_index(drop=True)
+            return df.groupby(self.timeseries_identifiers_names).tail(self.max_timeseries_length).reset_index(drop=True)
 
     def _log_truncation(self, df_truncated, df):
         """Log how many dates were truncated for users to understand how their data were changed
@@ -256,7 +256,7 @@ def assert_time_column_valid(dataframe, time_column_name, frequency, start_date=
         raise ValueError(error_message)
 
 
-FREQUENCY_LABEL = {"T": "minute", "H": "hour", "D": "day", "B": "business day"}
+FREQUENCY_LABEL = {"T": "minute", "min": "minute", "H": "hour", "h": "hour", "D": "day", "B": "business day"}
 
 WEEKDAYS = [
     "Monday",

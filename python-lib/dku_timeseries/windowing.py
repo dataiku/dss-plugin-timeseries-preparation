@@ -7,7 +7,7 @@ import pandas as pd
 
 from dku_timeseries.dataframe_helpers import has_duplicates, nothing_to_do, generic_check_compute_arguments
 from dku_timeseries.timeseries_helpers import convert_time_freq_to_row_freq, get_smaller_unit, infer_frequency, FREQUENCY_STRINGS, format_group_id, \
-    convert_to_rolling_compatible_time_unit
+    convert_to_rolling_compatible_time_unit, fixed_timedelta
 
 logger = logging.getLogger(__name__)
 
@@ -101,11 +101,11 @@ class WindowAggregator:
             logger.warning('The time series has less than 2 rows with values, can not apply window.')
             return df_copy
 
-        df_copy.loc[:, datetime_column] = pd.to_datetime(df_copy[datetime_column])
+        df_copy[datetime_column] = pd.to_datetime(df_copy[datetime_column])
         raw_columns = df_copy.select_dtypes(include=['float', 'int']).columns.tolist()
 
         if groupby_columns:
-            grouped = df_copy.groupby(groupby_columns)
+            grouped = df_copy.groupby(groupby_columns[0] if len(groupby_columns) == 1 else groupby_columns)
             computed_groups = []
             identifiers_number = len(groupby_columns)
             for group_id, group in grouped:
@@ -160,7 +160,7 @@ class WindowAggregator:
         new_df = pd.DataFrame(index=reference_df.index)
 
         # compute all stats except mean and sum, the syntax does not change whether or not we have a window type
-        roller_without_window_type = reference_df.rolling(window=self.params.window_description, closed=self.params.closed_option)
+        roller_without_window_type = reference_df.rolling(window=fixed_timedelta(self.params.window_description), closed=self.params.closed_option)
         new_df = self._compute_stats_without_win_type(roller_without_window_type, raw_columns, new_df, reference_df)
 
         # compute mean and sum, the only operations that might need a win_type
@@ -225,13 +225,13 @@ class WindowAggregator:
             new_df[col_names] = roller[raw_columns].apply(max, raw=True)
         if 'q25' in self.params.aggregation_types:
             col_names = ['{}_q25'.format(col) for col in raw_columns]
-            new_df[col_names] = roller[raw_columns].quantile(0.25, raw=True)
+            new_df[col_names] = roller[raw_columns].quantile(0.25)
         if 'median' in self.params.aggregation_types:
             col_names = ['{}_median'.format(col) for col in raw_columns]
-            new_df[col_names] = roller[raw_columns].quantile(0.5, raw=True)
+            new_df[col_names] = roller[raw_columns].quantile(0.5)
         if 'q75' in self.params.aggregation_types:
             col_names = ['{}_q75'.format(col) for col in raw_columns]
-            new_df[col_names] = roller[raw_columns].quantile(0.75, raw=True)
+            new_df[col_names] = roller[raw_columns].quantile(0.75)
         if 'first_order_derivative' in self.params.aggregation_types:
             col_names = ['{}_1st_derivative'.format(col) for col in raw_columns]
             if self.params.window_width < 1:

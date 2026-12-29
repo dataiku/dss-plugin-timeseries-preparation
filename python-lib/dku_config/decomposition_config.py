@@ -1,6 +1,7 @@
 from __future__ import absolute_import
 
 from dku_config.dku_config import DkuConfig
+from dku_timeseries.timeseries_helpers import pandas_offset
 from safe_logger import SafeLogger
 
 logger = SafeLogger("Timeseries preparation plugin")
@@ -72,7 +73,7 @@ class DecompositionConfig(DkuConfig):
 
         self.add_param(
             name="frequency",
-            value=frequency_value,
+            value=pandas_offset(frequency_value).freqstr,
             checks=[
                 {"type": "custom",
                  "op": frequency_value in ["D", "min", "12M", "3M", "6M", "M", "W", "B", "H"] or frequency_value.startswith("W") or frequency_value.endswith(

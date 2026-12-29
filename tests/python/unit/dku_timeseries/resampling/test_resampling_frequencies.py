@@ -1,3 +1,4 @@
+from dku_timeseries.timeseries_helpers import pandas_offset
 import numpy as np
 import pandas as pd
 import pytest
@@ -194,7 +195,7 @@ class TestResamplingFrequencies:
 def get_df(frequency, columns):
     co2 = [315.58, 316.39, 316.79, 316.2]
     categorical = ["first", "first", "second", "second"]
-    time_index = pd.date_range("1-1-1959", periods=4, freq=frequency)
+    time_index = pd.date_range("1-1-1959", periods=4, freq=pandas_offset(frequency))
     df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, columns.category: categorical, columns.date: time_index})
     return df
@@ -204,7 +205,7 @@ def get_df_DST(frequency, columns):
     JUST_BEFORE_SPRING_DST = pd.Timestamp('20190131 01:59:00').tz_localize('CET')
     co2 = [315.58, 316.39, 316.79, 316.2]
     categorical = ["first", "first", "second", "second"]
-    time_index = pd.date_range(JUST_BEFORE_SPRING_DST, periods=4, freq=frequency)
+    time_index = pd.date_range(JUST_BEFORE_SPRING_DST, periods=4, freq=pandas_offset(frequency))
     df = pd.DataFrame.from_dict(
         {columns.data: co2, "value2": co2, columns.category: categorical, columns.date: time_index})
     return df

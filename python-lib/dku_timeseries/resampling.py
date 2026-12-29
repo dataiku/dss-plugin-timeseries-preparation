@@ -92,7 +92,7 @@ class Resampler:
             logger.warning('The timeseries has less than 2 rows with values, can not resample.')
             return df_copy
 
-        df_copy.loc[:, datetime_column] = pd.to_datetime(df_copy[datetime_column])
+        df_copy[datetime_column] = pd.to_datetime(df_copy[datetime_column])
         # when having multiple timeseries, their time range is not necessarily the same
         # we thus compute a unified time index for all partitions
         reference_time_index = self._compute_full_time_index(df_copy, datetime_column)
@@ -100,7 +100,7 @@ class Resampler:
         category_columns = [col for col in df.select_dtypes(exclude=Resampler.RESAMPLEABLE_TYPES).columns.tolist() if col != datetime_column and col not in columns_to_resample and
                             col not in groupby_columns]
         if groupby_columns:
-            grouped = df_copy.groupby(groupby_columns)
+            grouped = df_copy.groupby(groupby_columns[0] if len(groupby_columns) == 1 else groupby_columns)
             resampled_groups = []
             identifiers_number = len(groupby_columns)
             for group_id, group in grouped:
@@ -194,6 +194,9 @@ class Resampler:
             index_with_data = df_resample.loc[interpolation_index, filtered_column].dropna(how='all').index
 
             if self.params.interpolation_method not in ['constant', 'none']:
+                # Interpolation can produce fractions, including for nullable integer inputs.
+                if pd.api.types.is_integer_dtype(df_resample[filtered_column].dtype):
+                    df_resample[filtered_column] = df_resample[filtered_column].astype(float)
                 interpolation_function = interpolate.interp1d(index_with_data,
                                                               df_resample.loc[index_with_data, filtered_column],
                                                               kind=self.params.interpolation_method,
